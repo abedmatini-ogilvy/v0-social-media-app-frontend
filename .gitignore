@@ -15,13 +15,10 @@ dist/
 build/
 
 # Environment
-.env
-.env.local
 .env.*.local
 
 # IDE
 .idea/
-.vscode/
 *.swp
 *.swo
 
@@ -50,3 +47,4 @@ backend/.env
 
 # Lock files at root (frontend uses pnpm-lock.yaml)
 package-lock.json
+config.bat
