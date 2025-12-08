@@ -97,7 +97,7 @@ export default function ProfilePage() {
   const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [editInterests, setEditInterests] = useState<string[]>([]);
   const [newInterest, setNewInterest] = useState("");
-  const { user, isLoggedIn, isLoading: authLoading } = useAuth();
+  const { user, isLoggedIn, isLoading: authLoading, refreshUser } = useAuth();
 
   const fetchProfile = useCallback(async () => {
     if (!isLoggedIn) {
@@ -190,6 +190,8 @@ export default function ProfilePage() {
         website: updateData.website || prev.website,
         interests: updateData.interests,
       }));
+      // Refresh user in auth context to update name and other data everywhere
+      await refreshUser();
       setEditDialogOpen(false);
       toast.success("Profile updated successfully!");
     } catch {
@@ -209,6 +211,8 @@ export default function ProfilePage() {
     try {
       const result = await uploadAvatar(file, token);
       setProfile((prev) => ({ ...prev, avatar: result.url }));
+      // Refresh user in auth context to update avatar everywhere
+      await refreshUser();
       toast.success("Avatar updated!");
     } catch {
       toast.error("Failed to upload avatar");
@@ -227,6 +231,8 @@ export default function ProfilePage() {
     try {
       const result = await uploadCoverPhoto(file, token);
       setProfile((prev) => ({ ...prev, coverPhoto: result.url }));
+      // Refresh user in auth context to update cover photo everywhere
+      await refreshUser();
       toast.success("Cover photo updated!");
     } catch {
       toast.error("Failed to upload cover photo");

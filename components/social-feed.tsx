@@ -243,6 +243,9 @@ function formatRelativeTime(dateString: string): string {
 
 export default function SocialFeed() {
   const [posts, setPosts] = useState<Post[]>([]);
+  const [pendingNewPosts, setPendingNewPosts] = useState<Post[]>([]);
+  const [isAtTop, setIsAtTop] = useState(true);
+  const [showBadge, setShowBadge] = useState(true);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [postContent, setPostContent] = useState("");
@@ -261,37 +264,121 @@ export default function SocialFeed() {
   const [showLocationInput, setShowLocationInput] = useState(false);
   const [isPosting, setIsPosting] = useState(false);
   const { user, isLoggedIn } = useAuth();
+  const { connectedUserIds } = useConnections();
 
   const MAX_IMAGES = 10;
 
-  const fetchPosts = useCallback(async () => {
-    setIsLoading(true);
+  const fetchPosts = useCallback(async (isInitialLoad = false) => {
+    if (isInitialLoad) {
+      setIsLoading(true);
+    }
     setError(null);
 
     try {
       const token = getToken();
+      let fetchedPosts: Post[] = [];
+      
       if (token) {
         // Authenticated user - fetch private feed
-        const fetchedPosts = await getPostsFeed(token);
-        setPosts(fetchedPosts);
+        fetchedPosts = await getPostsFeed(token);
       } else {
         // Non-authenticated user - fetch public feed
-        const fetchedPosts = await getPublicFeed();
+        fetchedPosts = await getPublicFeed();
+      }
+
+      if (isInitialLoad) {
         setPosts(fetchedPosts);
+      } else {
+        // Background refresh - find new posts
+        const existingIds = new Set([
+          ...posts.map(p => p.id),
+          ...pendingNewPosts.map(p => p.id)
+        ]);
+        const newPosts = fetchedPosts.filter(p => !existingIds.has(p.id));
+        
+        if (newPosts.length > 0) {
+          // Check for connection posts and show notification
+          const connectionPosts = newPosts.filter(p => 
+            connectedUserIds.has(p.authorId)
+          );
+          
+          if (connectionPosts.length > 0) {
+            const connectionNotif = connectionPosts.length === 1
+              ? `${connectionPosts[0].author.name} posted`
+              : `${connectionPosts.length} of your connections posted`;
+            toast.info(connectionNotif, {
+              duration: 4000,
+            });
+          }
+
+          if (isAtTop) {
+            // User at top - add new posts immediately
+            setPosts(prev => [...newPosts, ...prev]);
+          } else {
+            // User scrolled down - store as pending
+            setPendingNewPosts(prev => {
+              const pendingIds = new Set(prev.map(p => p.id));
+              const uniqueNewPosts = newPosts.filter(p => !pendingIds.has(p.id));
+              return [...uniqueNewPosts, ...prev];
+            });
+          }
+        }
       }
     } catch (err) {
       console.error("Failed to fetch posts:", err);
-      // Fall back to mock data on error
-      setPosts(mockPosts);
-      setError("Unable to load live feed. Showing sample posts.");
+      if (isInitialLoad) {
+        // Fall back to mock data on error
+        setPosts(mockPosts);
+        setError("Unable to load live feed. Showing sample posts.");
+      }
     } finally {
-      setIsLoading(false);
+      if (isInitialLoad) {
+        setIsLoading(false);
+      }
     }
+  }, [posts, pendingNewPosts, isAtTop]);
+
+  // Initial load
+  useEffect(() => {
+    fetchPosts(true);
   }, []);
 
+  // Auto-refresh posts every 30 seconds (background updates)
   useEffect(() => {
-    fetchPosts();
+    const intervalId = setInterval(() => {
+      fetchPosts(false);
+    }, 30000);
+
+    return () => clearInterval(intervalId);
   }, [fetchPosts]);
+
+  // Track scroll position to detect if user is at top
+  useEffect(() => {
+    const handleScroll = () => {
+      const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+      const isNearTop = scrollTop < 100; // Consider "at top" if within 100px
+      
+      if (isNearTop && !isAtTop) {
+        setIsAtTop(true);
+        // Load pending posts when user scrolls back to top
+        if (pendingNewPosts.length > 0) {
+          setPosts(prev => [...pendingNewPosts, ...prev]);
+          setPendingNewPosts([]);
+          
+          // Show badge for 5 seconds then hide
+          setShowBadge(true);
+          setTimeout(() => {
+            setShowBadge(false);
+          }, 5000);
+        }
+      } else if (!isNearTop && isAtTop) {
+        setIsAtTop(false);
+      }
+    };
+
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, [isAtTop, pendingNewPosts]);
 
   const handleCreatePost = async () => {
     if (!postContent.trim()) return;
@@ -965,19 +1052,37 @@ export default function SocialFeed() {
             value="all"
             className="data-[state=active]:bg-white dark:data-[state=active]:bg-gray-900 data-[state=active]:text-purple-700 dark:data-[state=active]:text-purple-400"
           >
-            All
+            All{showBadge && pendingNewPosts.length > 0 && (
+              <Badge className="ml-2 bg-blue-500 text-white text-xs px-1.5 py-0">
+                {pendingNewPosts.length}
+              </Badge>
+            )}
           </TabsTrigger>
           <TabsTrigger
             value="agent"
             className="data-[state=active]:bg-white dark:data-[state=active]:bg-gray-900 data-[state=active]:text-purple-700 dark:data-[state=active]:text-purple-400"
           >
-            Real Estate Agent
+            Real Estate Agent{showBadge && (() => {
+              const agentCount = pendingNewPosts.filter(p => p.author.role === "agent").length;
+              return agentCount > 0 ? (
+                <Badge className="ml-2 bg-blue-500 text-white text-xs px-1.5 py-0">
+                  {agentCount}
+                </Badge>
+              ) : null;
+            })()}
           </TabsTrigger>
           <TabsTrigger
             value="community"
             className="data-[state=active]:bg-white dark:data-[state=active]:bg-gray-900 data-[state=active]:text-purple-700 dark:data-[state=active]:text-purple-400"
           >
-            Community
+            Community{showBadge && (() => {
+              const memberCount = pendingNewPosts.filter(p => p.author.role === "member").length;
+              return memberCount > 0 ? (
+                <Badge className="ml-2 bg-blue-500 text-white text-xs px-1.5 py-0">
+                  {memberCount}
+                </Badge>
+              ) : null;
+            })()}
           </TabsTrigger>
         </TabsList>
 
@@ -1865,7 +1970,7 @@ function PostCard({ post, onDelete }: PostCardProps) {
           </div>
 
           <div className="flex items-center gap-2">
-            {!isAgent && post.author.id !== user?.id && (
+            {post.author.id !== user?.id && (
               <Button
                 variant="ghost"
                 size="sm"

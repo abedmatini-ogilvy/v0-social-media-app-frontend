@@ -20,6 +20,7 @@ import {
   Shield,
   Loader2,
   Filter,
+  RefreshCw,
 } from "lucide-react";
 import { getSuggestedConnections, getConnections } from "@/lib/api-service";
 import { getToken } from "@/lib/auth-service";
@@ -35,12 +36,13 @@ export default function CommunityPage() {
   const [connections, setConnections] = useState<User[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [isLoading, setIsLoading] = useState(true);
+  const [isRefreshing, setIsRefreshing] = useState(false);
   const [activeTab, setActiveTab] = useState(searchParams.get("tab") || "discover");
   const { isLoggedIn, isLoading: authLoading, user: currentUser } = useAuth();
   // Use global connection context for synced state
   const { isConnected, connect, disconnect, isConnecting } = useConnections();
 
-  const fetchData = useCallback(async () => {
+  const fetchData = useCallback(async (showRefreshToast = false) => {
     const token = getToken();
     if (!token) {
       setIsLoading(false);
@@ -55,11 +57,16 @@ export default function CommunityPage() {
 
       setSuggestedUsers(suggested);
       setConnections(myConnections);
+      
+      if (showRefreshToast) {
+        toast.success("Community list refreshed");
+      }
     } catch (error) {
       console.error("Failed to fetch data:", error);
       toast.error("Failed to load community data");
     } finally {
       setIsLoading(false);
+      setIsRefreshing(false);
     }
   }, []);
 
@@ -77,6 +84,11 @@ export default function CommunityPage() {
   const handleDisconnect = async (userId: string, userName: string) => {
     // Use global connection context for synced state
     await disconnect(userId, userName);
+  };
+
+  const handleRefresh = async () => {
+    setIsRefreshing(true);
+    await fetchData(true);
   };
 
   // Filter users based on search
@@ -295,6 +307,16 @@ export default function CommunityPage() {
                 onChange={(e) => setSearchQuery(e.target.value)}
               />
             </div>
+            <Button 
+              variant="outline" 
+              size="icon" 
+              className="border-purple-200"
+              onClick={handleRefresh}
+              disabled={isRefreshing}
+              title="Refresh suggestions"
+            >
+              <RefreshCw className={`h-4 w-4 ${isRefreshing ? 'animate-spin' : ''}`} />
+            </Button>
             <Button variant="outline" size="icon" className="border-purple-200">
               <Filter className="h-4 w-4" />
             </Button>

@@ -172,13 +172,38 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const refreshUser = useCallback(async (): Promise<void> => {
     try {
-      const response = await refreshAuthToken();
-      setUser(response.user);
+      const token = getToken();
+      if (!token) {
+        clearAuthData();
+        setUser(null);
+        return;
+      }
+
+      // Fetch fresh profile data from API
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api'}/users/profile`, {
+        headers: {
+          'Authorization': `Bearer ${token}`,
+        },
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to fetch profile');
+      }
+
+      const profileData = await response.json();
+      
+      // Update user in context and localStorage
+      const updatedUser: User = {
+        ...profileData,
+        role: profileData.role || 'member',
+      };
+      
+      setUser(updatedUser);
+      localStorage.setItem('civicconnect_user', JSON.stringify(updatedUser));
     } catch (error) {
       console.error("Failed to refresh user:", error);
-      // Token refresh failed, user needs to login again
-      clearAuthData();
-      setUser(null);
+      // Don't clear auth data on refresh failure, just log the error
+      // User can continue with cached data
     }
   }, []);
 

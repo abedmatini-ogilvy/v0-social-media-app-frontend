@@ -336,13 +336,17 @@ export const getSuggestedConnections = async (req: AuthRequest, res: Response): 
     const connectedIds = existingConnections.map((c) => c.connectedId);
 
     // Get suggested users (users not already connected)
+    // Sort by newest first to ensure recently registered users appear
     const suggestedUsers = await prisma.user.findMany({
       where: {
         id: {
           notIn: [...connectedIds, req.userId!],
         },
       },
-      take: 10,
+      orderBy: {
+        createdAt: 'desc',
+      },
+      take: 50, // Increased from 10 to show more users
       select: {
         id: true,
         name: true,
