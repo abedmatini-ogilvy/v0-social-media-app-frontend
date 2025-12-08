@@ -997,7 +997,7 @@ export default function SocialFeed() {
 
         <TabsContent value="community" className="space-y-4">
           {posts
-            .filter((post) => post.author.role === "citizen")
+            .filter((post) => post.author.role === "member")
             .map((post) => (
               <PostCard key={post.id} post={post} onDelete={handleDeletePost} />
             ))}

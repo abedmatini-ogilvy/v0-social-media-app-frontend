@@ -25,6 +25,7 @@ import {
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAuth } from "@/components/auth-provider";
+import { useConnections } from "@/components/connection-provider";
 import { getNotifications, getConversations } from "@/lib/api-service";
 import { getToken } from "@/lib/auth-service";
 
@@ -43,6 +44,7 @@ const quickLinks = [
 export default function LeftSidebar() {
   const pathname = usePathname();
   const { user, isLoggedIn, isLoading } = useAuth();
+  const { connectionCount } = useConnections();
   const [notificationCount, setNotificationCount] = useState(0);
   const [messageCount, setMessageCount] = useState(0);
 
@@ -208,7 +210,7 @@ export default function LeftSidebar() {
                   className="hover:bg-gray-50 dark:hover:bg-gray-800 rounded-lg p-2 transition-colors"
                 >
                   <p className="text-lg font-semibold text-purple-600">
-                    {user.connections ?? 0}
+                    {connectionCount}
                   </p>
                   <p className="text-xs text-gray-500">Connections</p>
                 </Link>

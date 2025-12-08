@@ -21,6 +21,8 @@ import { toast } from "sonner";
 interface ConnectionContextType {
   // Set of user IDs that the current user is connected to
   connectedUserIds: Set<string>;
+  // Total count of connections
+  connectionCount: number;
   // Check if a user is connected
   isConnected: (userId: string) => boolean;
   // Connect with a user - updates global state
@@ -167,6 +169,7 @@ export function ConnectionProvider({ children }: ConnectionProviderProps) {
   const contextValue = useMemo(
     () => ({
       connectedUserIds,
+      connectionCount: connectedUserIds.size,
       isConnected,
       connect,
       disconnect,
