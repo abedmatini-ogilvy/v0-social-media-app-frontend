@@ -292,24 +292,33 @@ export async function searchMentions(query: string, token: string): Promise<Ment
 
 // ==================== POSTS API ====================
 
-export async function getPostsFeed(token: string): Promise<Post[]> {
-  const response = await apiRequest<{ posts: Post[]; pagination: unknown }>(
-    API_ENDPOINTS.POSTS.FEED,
+interface FeedResponse {
+  posts: Post[];
+  pagination: {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+  };
+}
+
+export async function getPostsFeed(token: string, page = 1, limit = 20): Promise<FeedResponse> {
+  const response = await apiRequest<FeedResponse>(
+    `${API_ENDPOINTS.POSTS.FEED}?page=${page}&limit=${limit}`,
     "GET",
     undefined,
     token
   )
-  return response.posts
+  return response
 }
 
 // Public feed - no authentication required
-export async function getPublicFeed(): Promise<Post[]> {
-  const response = await fetch(API_ENDPOINTS.POSTS.PUBLIC)
+export async function getPublicFeed(page = 1, limit = 20): Promise<FeedResponse> {
+  const response = await fetch(`${API_ENDPOINTS.POSTS.PUBLIC}?page=${page}&limit=${limit}`)
   if (!response.ok) {
     throw new Error('Failed to fetch public feed')
   }
-  const data = await response.json()
-  return data.posts
+  return await response.json()
 }
 
 export async function createPost(

@@ -247,6 +247,9 @@ export default function SocialFeed() {
   const [isAtTop, setIsAtTop] = useState(true);
   const [showBadge, setShowBadge] = useState(true);
   const [isLoading, setIsLoading] = useState(true);
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [hasMorePosts, setHasMorePosts] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [postContent, setPostContent] = useState("");
   const [postImages, setPostImages] = useState<string[]>([]);
@@ -268,75 +271,85 @@ export default function SocialFeed() {
 
   const MAX_IMAGES = 10;
 
-  const fetchPosts = useCallback(async (isInitialLoad = false) => {
-    if (isInitialLoad) {
-      setIsLoading(true);
-    }
-    setError(null);
-
-    try {
-      const token = getToken();
-      let fetchedPosts: Post[] = [];
-      
-      if (token) {
-        // Authenticated user - fetch private feed
-        fetchedPosts = await getPostsFeed(token);
-      } else {
-        // Non-authenticated user - fetch public feed
-        fetchedPosts = await getPublicFeed();
-      }
-
+  const fetchPosts = useCallback(
+    async (isInitialLoad = false) => {
       if (isInitialLoad) {
-        setPosts(fetchedPosts);
-      } else {
-        // Background refresh - find new posts
-        const existingIds = new Set([
-          ...posts.map(p => p.id),
-          ...pendingNewPosts.map(p => p.id)
-        ]);
-        const newPosts = fetchedPosts.filter(p => !existingIds.has(p.id));
-        
-        if (newPosts.length > 0) {
-          // Check for connection posts and show notification
-          const connectionPosts = newPosts.filter(p => 
-            connectedUserIds.has(p.authorId)
-          );
-          
-          if (connectionPosts.length > 0) {
-            const connectionNotif = connectionPosts.length === 1
-              ? `${connectionPosts[0].author.name} posted`
-              : `${connectionPosts.length} of your connections posted`;
-            toast.info(connectionNotif, {
-              duration: 4000,
-            });
-          }
+        setIsLoading(true);
+      }
+      setError(null);
 
-          if (isAtTop) {
-            // User at top - add new posts immediately
-            setPosts(prev => [...newPosts, ...prev]);
-          } else {
-            // User scrolled down - store as pending
-            setPendingNewPosts(prev => {
-              const pendingIds = new Set(prev.map(p => p.id));
-              const uniqueNewPosts = newPosts.filter(p => !pendingIds.has(p.id));
-              return [...uniqueNewPosts, ...prev];
-            });
+      try {
+        const token = getToken();
+        let response: { posts: Post[]; pagination: any };
+
+        if (token) {
+          // Authenticated user - fetch private feed
+          response = await getPostsFeed(token, 1, 20);
+        } else {
+          // Non-authenticated user - fetch public feed
+          response = await getPublicFeed(1, 20);
+        }
+
+        const fetchedPosts = response.posts;
+        setHasMorePosts(response.pagination.page < response.pagination.totalPages);
+
+        if (isInitialLoad) {
+          setPosts(fetchedPosts);
+          setCurrentPage(1);
+        } else {
+          // Background refresh - find new posts
+          const existingIds = new Set([
+            ...posts.map((p) => p.id),
+            ...pendingNewPosts.map((p) => p.id),
+          ]);
+          const newPosts = fetchedPosts.filter((p) => !existingIds.has(p.id));
+
+          if (newPosts.length > 0) {
+            // Check for connection posts and show notification
+            const connectionPosts = newPosts.filter((p) =>
+              connectedUserIds.has(p.authorId)
+            );
+
+            if (connectionPosts.length > 0) {
+              const connectionNotif =
+                connectionPosts.length === 1
+                  ? `${connectionPosts[0].author.name} posted`
+                  : `${connectionPosts.length} of your connections posted`;
+              toast.info(connectionNotif, {
+                duration: 4000,
+              });
+            }
+
+            if (isAtTop) {
+              // User at top - add new posts immediately
+              setPosts((prev) => [...newPosts, ...prev]);
+            } else {
+              // User scrolled down - store as pending
+              setPendingNewPosts((prev) => {
+                const pendingIds = new Set(prev.map((p) => p.id));
+                const uniqueNewPosts = newPosts.filter(
+                  (p) => !pendingIds.has(p.id)
+                );
+                return [...uniqueNewPosts, ...prev];
+              });
+            }
           }
         }
+      } catch (err) {
+        console.error("Failed to fetch posts:", err);
+        if (isInitialLoad) {
+          // Fall back to mock data on error
+          setPosts(mockPosts);
+          setError("Unable to load live feed. Showing sample posts.");
+        }
+      } finally {
+        if (isInitialLoad) {
+          setIsLoading(false);
+        }
       }
-    } catch (err) {
-      console.error("Failed to fetch posts:", err);
-      if (isInitialLoad) {
-        // Fall back to mock data on error
-        setPosts(mockPosts);
-        setError("Unable to load live feed. Showing sample posts.");
-      }
-    } finally {
-      if (isInitialLoad) {
-        setIsLoading(false);
-      }
-    }
-  }, [posts, pendingNewPosts, isAtTop]);
+    },
+    [posts, pendingNewPosts, isAtTop]
+  );
 
   // Initial load
   useEffect(() => {
@@ -352,19 +365,53 @@ export default function SocialFeed() {
     return () => clearInterval(intervalId);
   }, [fetchPosts]);
 
-  // Track scroll position to detect if user is at top
+  // Load more posts function for infinite scroll
+  const loadMorePosts = useCallback(async () => {
+    if (isLoadingMore || !hasMorePosts) return;
+
+    setIsLoadingMore(true);
+    try {
+      const token = getToken();
+      const nextPage = currentPage + 1;
+      let response: { posts: Post[]; pagination: any };
+
+      if (token) {
+        response = await getPostsFeed(token, nextPage, 20);
+      } else {
+        response = await getPublicFeed(nextPage, 20);
+      }
+
+      const newPosts = response.posts;
+      setPosts((prev) => [...prev, ...newPosts]);
+      setCurrentPage(nextPage);
+      setHasMorePosts(response.pagination.page < response.pagination.totalPages);
+    } catch (err) {
+      console.error("Failed to load more posts:", err);
+      toast.error("Failed to load more posts");
+    } finally {
+      setIsLoadingMore(false);
+    }
+  }, [currentPage, isLoadingMore, hasMorePosts]);
+
+  // Track scroll position to detect if user is at top or near bottom
   useEffect(() => {
     const handleScroll = () => {
-      const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
-      const isNearTop = scrollTop < 100; // Consider "at top" if within 100px
+      const scrollTop =
+        window.pageYOffset || document.documentElement.scrollTop;
+      const scrollHeight = document.documentElement.scrollHeight;
+      const clientHeight = document.documentElement.clientHeight;
       
+      const isNearTop = scrollTop < 100; // Consider "at top" if within 100px
+      const isNearBottom = scrollHeight - scrollTop - clientHeight < 200; // Within 200px of bottom
+
+      // Handle top scroll for pending posts
       if (isNearTop && !isAtTop) {
         setIsAtTop(true);
         // Load pending posts when user scrolls back to top
         if (pendingNewPosts.length > 0) {
-          setPosts(prev => [...pendingNewPosts, ...prev]);
+          setPosts((prev) => [...pendingNewPosts, ...prev]);
           setPendingNewPosts([]);
-          
+
           // Show badge for 5 seconds then hide
           setShowBadge(true);
           setTimeout(() => {
@@ -374,11 +421,16 @@ export default function SocialFeed() {
       } else if (!isNearTop && isAtTop) {
         setIsAtTop(false);
       }
+
+      // Handle bottom scroll for infinite scroll
+      if (isNearBottom && hasMorePosts && !isLoadingMore) {
+        loadMorePosts();
+      }
     };
 
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, [isAtTop, pendingNewPosts]);
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, [isAtTop, pendingNewPosts, hasMorePosts, isLoadingMore, loadMorePosts]);
 
   const handleCreatePost = async () => {
     if (!postContent.trim()) return;
@@ -1052,7 +1104,8 @@ export default function SocialFeed() {
             value="all"
             className="data-[state=active]:bg-white dark:data-[state=active]:bg-gray-900 data-[state=active]:text-purple-700 dark:data-[state=active]:text-purple-400"
           >
-            All{showBadge && pendingNewPosts.length > 0 && (
+            All
+            {showBadge && pendingNewPosts.length > 0 && (
               <Badge className="ml-2 bg-blue-500 text-white text-xs px-1.5 py-0">
                 {pendingNewPosts.length}
               </Badge>
@@ -1062,27 +1115,35 @@ export default function SocialFeed() {
             value="agent"
             className="data-[state=active]:bg-white dark:data-[state=active]:bg-gray-900 data-[state=active]:text-purple-700 dark:data-[state=active]:text-purple-400"
           >
-            Real Estate Agent{showBadge && (() => {
-              const agentCount = pendingNewPosts.filter(p => p.author.role === "agent").length;
-              return agentCount > 0 ? (
-                <Badge className="ml-2 bg-blue-500 text-white text-xs px-1.5 py-0">
-                  {agentCount}
-                </Badge>
-              ) : null;
-            })()}
+            Real Estate Agent
+            {showBadge &&
+              (() => {
+                const agentCount = pendingNewPosts.filter(
+                  (p) => p.author.role === "agent"
+                ).length;
+                return agentCount > 0 ? (
+                  <Badge className="ml-2 bg-blue-500 text-white text-xs px-1.5 py-0">
+                    {agentCount}
+                  </Badge>
+                ) : null;
+              })()}
           </TabsTrigger>
           <TabsTrigger
             value="community"
             className="data-[state=active]:bg-white dark:data-[state=active]:bg-gray-900 data-[state=active]:text-purple-700 dark:data-[state=active]:text-purple-400"
           >
-            Community{showBadge && (() => {
-              const memberCount = pendingNewPosts.filter(p => p.author.role === "member").length;
-              return memberCount > 0 ? (
-                <Badge className="ml-2 bg-blue-500 text-white text-xs px-1.5 py-0">
-                  {memberCount}
-                </Badge>
-              ) : null;
-            })()}
+            Community
+            {showBadge &&
+              (() => {
+                const memberCount = pendingNewPosts.filter(
+                  (p) => p.author.role === "member"
+                ).length;
+                return memberCount > 0 ? (
+                  <Badge className="ml-2 bg-blue-500 text-white text-xs px-1.5 py-0">
+                    {memberCount}
+                  </Badge>
+                ) : null;
+              })()}
           </TabsTrigger>
         </TabsList>
 
@@ -1090,6 +1151,20 @@ export default function SocialFeed() {
           {posts.map((post) => (
             <PostCard key={post.id} post={post} onDelete={handleDeletePost} />
           ))}
+          
+          {/* Infinite scroll loading indicator */}
+          {isLoadingMore && (
+            <div className="flex justify-center py-8">
+              <Loader2 className="h-8 w-8 animate-spin text-purple-600" />
+            </div>
+          )}
+          
+          {/* End of posts message */}
+          {!hasMorePosts && posts.length > 0 && (
+            <div className="text-center py-8 text-gray-500">
+              <p>You've reached the end of the feed</p>
+            </div>
+          )}
         </TabsContent>
 
         <TabsContent value="agent" className="space-y-4">
@@ -1098,6 +1173,13 @@ export default function SocialFeed() {
             .map((post) => (
               <PostCard key={post.id} post={post} onDelete={handleDeletePost} />
             ))}
+          
+          {/* Show loading/end message only on filtered view if applicable */}
+          {isLoadingMore && (
+            <div className="flex justify-center py-8">
+              <Loader2 className="h-8 w-8 animate-spin text-purple-600" />
+            </div>
+          )}
         </TabsContent>
 
         <TabsContent value="community" className="space-y-4">
@@ -1106,6 +1188,13 @@ export default function SocialFeed() {
             .map((post) => (
               <PostCard key={post.id} post={post} onDelete={handleDeletePost} />
             ))}
+          
+          {/* Show loading/end message only on filtered view if applicable */}
+          {isLoadingMore && (
+            <div className="flex justify-center py-8">
+              <Loader2 className="h-8 w-8 animate-spin text-purple-600" />
+            </div>
+          )}
         </TabsContent>
       </Tabs>
     </div>

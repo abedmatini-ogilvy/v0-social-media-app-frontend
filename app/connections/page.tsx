@@ -294,16 +294,15 @@ export default function ConnectionsPage() {
           <Card className="border-purple-200 bg-gradient-to-r from-purple-50 to-blue-50 dark:from-purple-900/20 dark:to-blue-900/20 mt-8">
             <CardContent className="p-6 text-center">
               <Users className="h-12 w-12 mx-auto text-purple-600 mb-3" />
-              <h3 className="text-xl font-semibold mb-2">Grow Your Community</h3>
+              <h3 className="text-xl font-semibold mb-2">
+                Grow Your Community
+              </h3>
               <p className="text-gray-600 dark:text-gray-400 mb-4">
-                Connect with more members and real estate agents to expand your network
+                Connect with more members and real estate agents to expand your
+                network
               </p>
               <div className="flex gap-3 justify-center">
-                <Button
-                  asChild
-                  variant="outline"
-                  className="border-purple-200"
-                >
+                <Button asChild variant="outline" className="border-purple-200">
                   <Link href="/community?tab=discover">
                     <Users className="h-4 w-4 mr-2" />
                     Discover Members

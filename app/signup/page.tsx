@@ -104,7 +104,9 @@ export default function SignupPage() {
   const [agentLicense, setAgentLicense] = useState("");
   const [agentLicenseState, setAgentLicenseState] = useState("");
   const [agentExperience, setAgentExperience] = useState("");
-  const [agentSpecializations, setAgentSpecializations] = useState<string[]>([]);
+  const [agentSpecializations, setAgentSpecializations] = useState<string[]>(
+    []
+  );
   const [officialPassword, setOfficialPassword] = useState("");
   const [officialTerms, setOfficialTerms] = useState(false);
   const [officialError, setOfficialError] = useState("");
@@ -202,7 +204,8 @@ export default function SignupPage() {
       licenseState: agentLicenseState || undefined,
       brokerage: agentBrokerage || undefined,
       yearsExperience: agentExperience ? parseInt(agentExperience) : undefined,
-      specializations: agentSpecializations.length > 0 ? agentSpecializations : undefined,
+      specializations:
+        agentSpecializations.length > 0 ? agentSpecializations : undefined,
     });
 
     if (success) {
@@ -559,7 +562,9 @@ export default function SignupPage() {
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="experience">Years of Experience (Optional)</Label>
+                    <Label htmlFor="experience">
+                      Years of Experience (Optional)
+                    </Label>
                     <Select
                       value={agentExperience}
                       onValueChange={setAgentExperience}
@@ -581,21 +586,36 @@ export default function SignupPage() {
                   <div className="space-y-2">
                     <Label>Specializations (Optional)</Label>
                     <div className="grid grid-cols-2 gap-2">
-                      {["Residential", "Commercial", "Luxury", "Investment", "First-Time Buyers", "Relocation"].map((spec) => (
+                      {[
+                        "Residential",
+                        "Commercial",
+                        "Luxury",
+                        "Investment",
+                        "First-Time Buyers",
+                        "Relocation",
+                      ].map((spec) => (
                         <div key={spec} className="flex items-center space-x-2">
                           <Checkbox
                             id={spec}
                             checked={agentSpecializations.includes(spec)}
                             onCheckedChange={(checked) => {
                               if (checked) {
-                                setAgentSpecializations([...agentSpecializations, spec]);
+                                setAgentSpecializations([
+                                  ...agentSpecializations,
+                                  spec,
+                                ]);
                               } else {
-                                setAgentSpecializations(agentSpecializations.filter(s => s !== spec));
+                                setAgentSpecializations(
+                                  agentSpecializations.filter((s) => s !== spec)
+                                );
                               }
                             }}
                             disabled={isLoading}
                           />
-                          <Label htmlFor={spec} className="text-sm font-normal cursor-pointer">
+                          <Label
+                            htmlFor={spec}
+                            className="text-sm font-normal cursor-pointer"
+                          >
                             {spec}
                           </Label>
                         </div>

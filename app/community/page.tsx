@@ -37,7 +37,9 @@ export default function CommunityPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
-  const [activeTab, setActiveTab] = useState(searchParams.get("tab") || "discover");
+  const [activeTab, setActiveTab] = useState(
+    searchParams.get("tab") || "discover"
+  );
   const { isLoggedIn, isLoading: authLoading, user: currentUser } = useAuth();
   // Use global connection context for synced state
   const { isConnected, connect, disconnect, isConnecting } = useConnections();
@@ -57,7 +59,7 @@ export default function CommunityPage() {
 
       setSuggestedUsers(suggested);
       setConnections(myConnections);
-      
+
       if (showRefreshToast) {
         toast.success("Community list refreshed");
       }
@@ -307,15 +309,17 @@ export default function CommunityPage() {
                 onChange={(e) => setSearchQuery(e.target.value)}
               />
             </div>
-            <Button 
-              variant="outline" 
-              size="icon" 
+            <Button
+              variant="outline"
+              size="icon"
               className="border-purple-200"
               onClick={handleRefresh}
               disabled={isRefreshing}
               title="Refresh suggestions"
             >
-              <RefreshCw className={`h-4 w-4 ${isRefreshing ? 'animate-spin' : ''}`} />
+              <RefreshCw
+                className={`h-4 w-4 ${isRefreshing ? "animate-spin" : ""}`}
+              />
             </Button>
             <Button variant="outline" size="icon" className="border-purple-200">
               <Filter className="h-4 w-4" />
@@ -434,7 +438,8 @@ export default function CommunityPage() {
                       No agents available
                     </h2>
                     <p className="text-gray-500">
-                      Check back later for new real estate agents to connect with
+                      Check back later for new real estate agents to connect
+                      with
                     </p>
                   </>
                 )}
