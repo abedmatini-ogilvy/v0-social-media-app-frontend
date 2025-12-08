@@ -236,17 +236,17 @@ export default function ConnectionsPage() {
                         )}
                       </div>
                       <div className="flex items-center gap-1 mt-0.5">
-                        {user.role === "official" ? (
+                        {user.role === "agent" ? (
                           <Badge className="bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300 border-0 text-xs">
                             <Shield className="h-3 w-3 mr-1" />
-                            Official
+                            Real Estate Agent
                           </Badge>
                         ) : user.role === "admin" ? (
                           <Badge className="bg-red-100 text-red-800 border-0 text-xs">
                             Admin
                           </Badge>
                         ) : (
-                          <span className="text-xs text-gray-500">Citizen</span>
+                          <span className="text-xs text-gray-500">Member</span>
                         )}
                       </div>
                       {user.occupation && (
@@ -287,6 +287,40 @@ export default function ConnectionsPage() {
               </Card>
             ))}
           </div>
+        )}
+
+        {/* Grow your community section */}
+        {!isLoading && filteredConnections.length > 0 && !searchQuery && (
+          <Card className="border-purple-200 bg-gradient-to-r from-purple-50 to-blue-50 dark:from-purple-900/20 dark:to-blue-900/20 mt-8">
+            <CardContent className="p-6 text-center">
+              <Users className="h-12 w-12 mx-auto text-purple-600 mb-3" />
+              <h3 className="text-xl font-semibold mb-2">Grow Your Community</h3>
+              <p className="text-gray-600 dark:text-gray-400 mb-4">
+                Connect with more members and real estate agents to expand your network
+              </p>
+              <div className="flex gap-3 justify-center">
+                <Button
+                  asChild
+                  variant="outline"
+                  className="border-purple-200"
+                >
+                  <Link href="/community?tab=discover">
+                    <Users className="h-4 w-4 mr-2" />
+                    Discover Members
+                  </Link>
+                </Button>
+                <Button
+                  asChild
+                  className="bg-gradient-to-r from-blue-600 to-purple-600"
+                >
+                  <Link href="/community?tab=agents">
+                    <Shield className="h-4 w-4 mr-2" />
+                    Discover Agents
+                  </Link>
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
         )}
       </div>
     </div>

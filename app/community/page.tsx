@@ -27,13 +27,15 @@ import { useAuth } from "@/components/auth-provider";
 import { useConnections } from "@/components/connection-provider";
 import type { User } from "@/lib/types";
 import { toast } from "sonner";
+import { useSearchParams } from "next/navigation";
 
 export default function CommunityPage() {
+  const searchParams = useSearchParams();
   const [suggestedUsers, setSuggestedUsers] = useState<User[]>([]);
   const [connections, setConnections] = useState<User[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [isLoading, setIsLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState("discover");
+  const [activeTab, setActiveTab] = useState(searchParams.get("tab") || "discover");
   const { isLoggedIn, isLoading: authLoading, user: currentUser } = useAuth();
   // Use global connection context for synced state
   const { isConnected, connect, disconnect, isConnecting } = useConnections();
@@ -90,7 +92,23 @@ export default function CommunityPage() {
     );
   };
 
-  const filteredSuggested = filterUsers(suggestedUsers);
+  // Filter out current user and already connected users from suggestions
+  const filterDiscoverUsers = (users: User[]) => {
+    return users.filter(
+      (user) => user.id !== currentUser?.id && !isConnected(user.id)
+    );
+  };
+
+  // Separate members and agents from suggested users
+  const suggestedMembers = filterDiscoverUsers(
+    suggestedUsers.filter((user) => user.role === "member")
+  );
+  const suggestedAgents = filterDiscoverUsers(
+    suggestedUsers.filter((user) => user.role === "agent")
+  );
+
+  const filteredMembers = filterUsers(suggestedMembers);
+  const filteredAgents = filterUsers(suggestedAgents);
   const filteredConnections = filterUsers(connections);
 
   const renderUserCard = (user: User) => {
@@ -126,17 +144,17 @@ export default function CommunityPage() {
                 )}
               </div>
               <div className="flex items-center gap-1 mt-0.5">
-                {user.role === "official" ? (
+                {user.role === "agent" ? (
                   <Badge className="bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300 border-0 text-xs">
                     <Shield className="h-3 w-3 mr-1" />
-                    Official
+                    Real Estate Agent
                   </Badge>
                 ) : user.role === "admin" ? (
                   <Badge className="bg-red-100 text-red-800 border-0 text-xs">
                     Admin
                   </Badge>
                 ) : (
-                  <span className="text-xs text-gray-500">Citizen</span>
+                  <span className="text-xs text-gray-500">Member</span>
                 )}
               </div>
               {user.occupation && (
@@ -228,8 +246,8 @@ export default function CommunityPage() {
             <Users className="h-16 w-16 text-gray-300 mb-4" />
             <h1 className="text-2xl font-bold mb-2">Community</h1>
             <p className="text-gray-500 mb-6 text-center max-w-md">
-              Connect with citizens, government officials, and community
-              members. Please login to browse and connect.
+              Connect with members, real estate agents, and community
+              professionals. Please login to browse and connect.
             </p>
             <div className="flex gap-3">
               <Button asChild variant="outline">
@@ -284,13 +302,20 @@ export default function CommunityPage() {
         </div>
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="grid grid-cols-2 w-full max-w-md mb-6 bg-purple-100 dark:bg-gray-800 p-1">
+          <TabsList className="grid grid-cols-3 w-full max-w-3xl mb-6 bg-purple-100 dark:bg-gray-800 p-1">
             <TabsTrigger
               value="discover"
               className="data-[state=active]:bg-white dark:data-[state=active]:bg-gray-900 data-[state=active]:text-purple-700"
             >
               <UserPlus className="h-4 w-4 mr-2" />
-              Discover ({suggestedUsers.length})
+              Discover Members
+            </TabsTrigger>
+            <TabsTrigger
+              value="agents"
+              className="data-[state=active]:bg-white dark:data-[state=active]:bg-gray-900 data-[state=active]:text-purple-700"
+            >
+              <Shield className="h-4 w-4 mr-2" />
+              Discover Agents
             </TabsTrigger>
             <TabsTrigger
               value="connections"
@@ -320,32 +345,81 @@ export default function CommunityPage() {
                   </Card>
                 ))}
               </div>
-            ) : filteredSuggested.length === 0 ? (
+            ) : filteredMembers.length === 0 ? (
               <div className="text-center py-16">
                 <Users className="h-16 w-16 mx-auto text-gray-300 mb-4" />
                 {searchQuery ? (
                   <>
                     <h2 className="text-xl font-medium mb-2">
-                      No people found
+                      No members found
                     </h2>
                     <p className="text-gray-500">
-                      No people match "{searchQuery}"
+                      No members match "{searchQuery}"
                     </p>
                   </>
                 ) : (
                   <>
                     <h2 className="text-xl font-medium mb-2">
-                      No suggestions available
+                      No members available
                     </h2>
                     <p className="text-gray-500">
-                      Check back later for new people to connect with
+                      Check back later for new members to connect with
                     </p>
                   </>
                 )}
               </div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {filteredSuggested.map(renderUserCard)}
+                {filteredMembers.map(renderUserCard)}
+              </div>
+            )}
+          </TabsContent>
+
+          <TabsContent value="agents">
+            {isLoading ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {[1, 2, 3, 4, 5, 6].map((i) => (
+                  <Card key={i} className="border-purple-100">
+                    <CardContent className="p-4">
+                      <div className="flex items-start gap-3">
+                        <Skeleton className="h-14 w-14 rounded-full" />
+                        <div className="flex-1 space-y-2">
+                          <Skeleton className="h-4 w-32" />
+                          <Skeleton className="h-3 w-20" />
+                          <Skeleton className="h-3 w-40" />
+                        </div>
+                      </div>
+                      <Skeleton className="h-9 w-full mt-4" />
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            ) : filteredAgents.length === 0 ? (
+              <div className="text-center py-16">
+                <Shield className="h-16 w-16 mx-auto text-gray-300 mb-4" />
+                {searchQuery ? (
+                  <>
+                    <h2 className="text-xl font-medium mb-2">
+                      No agents found
+                    </h2>
+                    <p className="text-gray-500">
+                      No real estate agents match "{searchQuery}"
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    <h2 className="text-xl font-medium mb-2">
+                      No agents available
+                    </h2>
+                    <p className="text-gray-500">
+                      Check back later for new real estate agents to connect with
+                    </p>
+                  </>
+                )}
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {filteredAgents.map(renderUserCard)}
               </div>
             )}
           </TabsContent>
@@ -387,15 +461,25 @@ export default function CommunityPage() {
                       No connections yet
                     </h2>
                     <p className="text-gray-500 mb-4">
-                      Start connecting with people in the Discover tab
+                      Start connecting with members and real estate agents
                     </p>
-                    <Button
-                      onClick={() => setActiveTab("discover")}
-                      className="bg-gradient-to-r from-blue-600 to-purple-600"
-                    >
-                      <UserPlus className="h-4 w-4 mr-2" />
-                      Discover People
-                    </Button>
+                    <div className="flex gap-3 justify-center">
+                      <Button
+                        onClick={() => setActiveTab("discover")}
+                        variant="outline"
+                        className="border-purple-200"
+                      >
+                        <UserPlus className="h-4 w-4 mr-2" />
+                        Discover Members
+                      </Button>
+                      <Button
+                        onClick={() => setActiveTab("agents")}
+                        className="bg-gradient-to-r from-blue-600 to-purple-600"
+                      >
+                        <Shield className="h-4 w-4 mr-2" />
+                        Discover Agents
+                      </Button>
+                    </div>
                   </>
                 )}
               </div>

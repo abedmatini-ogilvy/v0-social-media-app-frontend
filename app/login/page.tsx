@@ -92,27 +92,27 @@ export default function LoginPage() {
           <p className="text-gray-500 mt-2">Welcome back</p>
         </div>
 
-        <Tabs defaultValue="citizen" className="w-full">
+        <Tabs defaultValue="member" className="w-full">
           <TabsList className="grid grid-cols-2 mb-6">
             <TabsTrigger
-              value="citizen"
+              value="member"
               className="data-[state=active]:bg-emerald-600 data-[state=active]:text-white"
             >
-              Citizen
+              Member
             </TabsTrigger>
             <TabsTrigger
-              value="official"
+              value="agent"
               className="data-[state=active]:bg-emerald-600 data-[state=active]:text-white"
             >
-              Government Official
+              Agent
             </TabsTrigger>
           </TabsList>
 
-          <TabsContent value="citizen">
+          <TabsContent value="member">
             <Card className="border-emerald-100 shadow-lg">
               <form onSubmit={handleCitizenLogin}>
                 <CardHeader>
-                  <CardTitle>Citizen Login</CardTitle>
+                  <CardTitle>Member Login</CardTitle>
                   <CardDescription>
                     Enter your credentials to access your account
                   </CardDescription>
@@ -193,13 +193,13 @@ export default function LoginPage() {
             </Card>
           </TabsContent>
 
-          <TabsContent value="official">
+          <TabsContent value="agent">
             <Card className="border-emerald-100 shadow-lg">
               <form onSubmit={handleOfficialLogin}>
                 <CardHeader>
-                  <CardTitle>Government Official Login</CardTitle>
+                  <CardTitle>Agent Login</CardTitle>
                   <CardDescription>
-                    Secure login for verified government officials
+                    Login for real estate professionals
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">

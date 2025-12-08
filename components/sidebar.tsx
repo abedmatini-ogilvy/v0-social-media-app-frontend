@@ -32,7 +32,7 @@ const fallbackConnections = [
   {
     id: "1",
     name: "Amit Patel",
-    role: "citizen",
+    role: "member",
     avatar: null,
     email: "",
     isVerified: false,
@@ -41,7 +41,7 @@ const fallbackConnections = [
   {
     id: "2",
     name: "Neha Singh",
-    role: "citizen",
+    role: "member",
     avatar: null,
     email: "",
     isVerified: false,
@@ -50,7 +50,7 @@ const fallbackConnections = [
   {
     id: "3",
     name: "Rajesh Kumar",
-    role: "citizen",
+    role: "member",
     avatar: null,
     email: "",
     isVerified: false,
@@ -130,6 +130,19 @@ const fallbackEvents = [
     createdAt: "",
   },
 ];
+
+function getRoleDisplayName(role: string): string {
+  switch (role) {
+    case "member":
+      return "Member";
+    case "agent":
+      return "Real Estate Agent";
+    case "admin":
+      return "Admin";
+    default:
+      return role;
+  }
+}
 
 function formatDeadline(dateString: string): string {
   const date = new Date(dateString);
@@ -255,8 +268,8 @@ export default function Sidebar() {
                   </Avatar>
                   <div>
                     <p className="font-medium text-sm">{user.name}</p>
-                    <p className="text-xs text-gray-500 capitalize">
-                      {user.role}
+                    <p className="text-xs text-gray-500">
+                      {getRoleDisplayName(user.role)}
                     </p>
                   </div>
                 </div>

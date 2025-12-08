@@ -100,8 +100,11 @@ export default function SignupPage() {
   const [officialFirstName, setOfficialFirstName] = useState("");
   const [officialLastName, setOfficialLastName] = useState("");
   const [officialEmail, setOfficialEmail] = useState("");
-  const [officialDepartment, setOfficialDepartment] = useState("");
-  const [officialEmployeeId, setOfficialEmployeeId] = useState("");
+  const [agentBrokerage, setAgentBrokerage] = useState("");
+  const [agentLicense, setAgentLicense] = useState("");
+  const [agentLicenseState, setAgentLicenseState] = useState("");
+  const [agentExperience, setAgentExperience] = useState("");
+  const [agentSpecializations, setAgentSpecializations] = useState<string[]>([]);
   const [officialPassword, setOfficialPassword] = useState("");
   const [officialTerms, setOfficialTerms] = useState(false);
   const [officialError, setOfficialError] = useState("");
@@ -145,7 +148,7 @@ export default function SignupPage() {
       name: `${citizenFirstName.trim()} ${citizenLastName.trim()}`,
       email: citizenEmail.trim(),
       password: citizenPassword,
-      role: "citizen",
+      role: "member",
       location: citizenState ? STATE_NAMES[citizenState] || "" : "",
       phone: citizenMobile.trim() || undefined,
     });
@@ -194,7 +197,12 @@ export default function SignupPage() {
       name: `${officialFirstName.trim()} ${officialLastName.trim()}`,
       email: officialEmail.trim(),
       password: officialPassword,
-      role: "official",
+      role: "agent",
+      licenseNumber: agentLicense || undefined,
+      licenseState: agentLicenseState || undefined,
+      brokerage: agentBrokerage || undefined,
+      yearsExperience: agentExperience ? parseInt(agentExperience) : undefined,
+      specializations: agentSpecializations.length > 0 ? agentSpecializations : undefined,
     });
 
     if (success) {
@@ -227,29 +235,29 @@ export default function SignupPage() {
           <p className="text-gray-500 mt-2">Create your account</p>
         </div>
 
-        <Tabs defaultValue="citizen" className="w-full">
+        <Tabs defaultValue="member" className="w-full">
           <TabsList className="grid grid-cols-2 mb-6">
             <TabsTrigger
-              value="citizen"
+              value="member"
               className="data-[state=active]:bg-emerald-600 data-[state=active]:text-white"
             >
-              Citizen
+              Member
             </TabsTrigger>
             <TabsTrigger
-              value="official"
+              value="agent"
               className="data-[state=active]:bg-emerald-600 data-[state=active]:text-white"
             >
-              Government Official
+              Agent
             </TabsTrigger>
           </TabsList>
 
-          <TabsContent value="citizen">
+          <TabsContent value="member">
             <Card className="border-emerald-100 shadow-lg">
               <form onSubmit={handleCitizenSignup}>
                 <CardHeader>
-                  <CardTitle>Create Citizen Account</CardTitle>
+                  <CardTitle>Create Member Account</CardTitle>
                   <CardDescription>
-                    Enter your details to create your account
+                    Join our real estate community
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
@@ -449,13 +457,13 @@ export default function SignupPage() {
             </Card>
           </TabsContent>
 
-          <TabsContent value="official">
+          <TabsContent value="agent">
             <Card className="border-emerald-100 shadow-lg">
               <form onSubmit={handleOfficialSignup}>
                 <CardHeader>
-                  <CardTitle>Government Official Registration</CardTitle>
+                  <CardTitle>Agent Registration</CardTitle>
                   <CardDescription>
-                    Create an account with official verification
+                    Register as a real estate professional
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
@@ -492,11 +500,11 @@ export default function SignupPage() {
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="official-email">Official Email</Label>
+                    <Label htmlFor="official-email">Email Address</Label>
                     <Input
                       id="official-email"
                       type="email"
-                      placeholder="Enter your official email"
+                      placeholder="Enter your email"
                       className="border-emerald-200"
                       value={officialEmail}
                       onChange={(e) => setOfficialEmail(e.target.value)}
@@ -506,47 +514,93 @@ export default function SignupPage() {
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="department">Department</Label>
+                    <Label htmlFor="brokerage">Brokerage (Optional)</Label>
+                    <Input
+                      id="brokerage"
+                      placeholder="e.g., Keller Williams, RE/MAX"
+                      className="border-emerald-200"
+                      value={agentBrokerage}
+                      onChange={(e) => setAgentBrokerage(e.target.value)}
+                      disabled={isLoading}
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="license">License # (Optional)</Label>
+                      <Input
+                        id="license"
+                        placeholder="License number"
+                        className="border-emerald-200"
+                        value={agentLicense}
+                        onChange={(e) => setAgentLicense(e.target.value)}
+                        disabled={isLoading}
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="license-state">State (Optional)</Label>
+                      <Select
+                        value={agentLicenseState}
+                        onValueChange={setAgentLicenseState}
+                        disabled={isLoading}
+                      >
+                        <SelectTrigger className="border-emerald-200">
+                          <SelectValue placeholder="Select state" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {Object.entries(STATE_NAMES).map(([code, name]) => (
+                            <SelectItem key={code} value={code}>
+                              {name}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="experience">Years of Experience (Optional)</Label>
                     <Select
-                      value={officialDepartment}
-                      onValueChange={setOfficialDepartment}
+                      value={agentExperience}
+                      onValueChange={setAgentExperience}
                       disabled={isLoading}
                     >
                       <SelectTrigger className="border-emerald-200">
-                        <SelectValue placeholder="Select your department" />
+                        <SelectValue placeholder="Select experience" />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="agriculture">Agriculture</SelectItem>
-                        <SelectItem value="education">Education</SelectItem>
-                        <SelectItem value="health">Health</SelectItem>
-                        <SelectItem value="home-affairs">
-                          Home Affairs
-                        </SelectItem>
-                        <SelectItem value="municipal">
-                          Municipal Corporation
-                        </SelectItem>
-                        <SelectItem value="police">Police</SelectItem>
-                        <SelectItem value="revenue">Revenue</SelectItem>
-                        <SelectItem value="rural-development">
-                          Rural Development
-                        </SelectItem>
-                        <SelectItem value="urban-development">
-                          Urban Development
-                        </SelectItem>
+                        <SelectItem value="0">Less than 1 year</SelectItem>
+                        <SelectItem value="1">1-3 years</SelectItem>
+                        <SelectItem value="3">3-5 years</SelectItem>
+                        <SelectItem value="5">5-10 years</SelectItem>
+                        <SelectItem value="10">10+ years</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="employee-id">Employee ID</Label>
-                    <Input
-                      id="employee-id"
-                      placeholder="Enter your employee ID"
-                      className="border-emerald-200"
-                      value={officialEmployeeId}
-                      onChange={(e) => setOfficialEmployeeId(e.target.value)}
-                      disabled={isLoading}
-                    />
+                    <Label>Specializations (Optional)</Label>
+                    <div className="grid grid-cols-2 gap-2">
+                      {["Residential", "Commercial", "Luxury", "Investment", "First-Time Buyers", "Relocation"].map((spec) => (
+                        <div key={spec} className="flex items-center space-x-2">
+                          <Checkbox
+                            id={spec}
+                            checked={agentSpecializations.includes(spec)}
+                            onCheckedChange={(checked) => {
+                              if (checked) {
+                                setAgentSpecializations([...agentSpecializations, spec]);
+                              } else {
+                                setAgentSpecializations(agentSpecializations.filter(s => s !== spec));
+                              }
+                            }}
+                            disabled={isLoading}
+                          />
+                          <Label htmlFor={spec} className="text-sm font-normal cursor-pointer">
+                            {spec}
+                          </Label>
+                        </div>
+                      ))}
+                    </div>
                   </div>
 
                   <div className="space-y-2">

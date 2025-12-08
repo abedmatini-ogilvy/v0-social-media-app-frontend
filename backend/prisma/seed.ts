@@ -53,7 +53,7 @@ async function main() {
         email: 'priya@example.com',
         handle: 'priya_sharma',
         password: hashedPassword,
-        role: 'citizen',
+        role: 'member',
         isVerified: true,
         avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=priya',
       },
@@ -64,20 +64,25 @@ async function main() {
         email: 'raj@example.com',
         handle: 'raj_kumar',
         password: hashedPassword,
-        role: 'citizen',
+        role: 'member',
         isVerified: true,
         avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=raj',
       },
     }),
     prisma.user.create({
       data: {
-        name: 'Municipal Official',
-        email: 'official@gov.in',
-        handle: 'municipal_official',
+        name: 'Sarah Johnson',
+        email: 'sarah.johnson@realestate.com',
+        handle: 'sarah_johnson',
         password: hashedPassword,
-        role: 'official',
+        role: 'agent',
         isVerified: true,
-        avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=official',
+        avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=sarah',
+        licenseNumber: 'CA-DRE-01234567',
+        licenseState: 'CA',
+        brokerage: 'Keller Williams Realty',
+        yearsExperience: 8,
+        specializations: ['Residential', 'Luxury', 'First-Time Buyers'],
       },
     }),
     prisma.user.create({
@@ -86,25 +91,30 @@ async function main() {
         email: 'anita@example.com',
         handle: 'anita_desai',
         password: hashedPassword,
-        role: 'citizen',
+        role: 'member',
         isVerified: false,
         avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=anita',
       },
     }),
     prisma.user.create({
       data: {
-        name: 'Health Department',
-        email: 'health@gov.in',
-        handle: 'health_dept',
+        name: 'Michael Rodriguez',
+        email: 'michael.rodriguez@realty.com',
+        handle: 'michael_rodriguez',
         password: hashedPassword,
-        role: 'official',
+        role: 'agent',
         isVerified: true,
-        avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=health',
+        avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=michael',
+        licenseNumber: 'TX-RE-98765432',
+        licenseState: 'TX',
+        brokerage: 'RE/MAX Premier',
+        yearsExperience: 12,
+        specializations: ['Commercial', 'Investment', 'Residential'],
       },
     }),
   ]);
 
-  const [priya, raj, municipal, anita, health] = users;
+  const [priya, raj, sarah, anita, michael] = users;
 
   // Create schemes
   console.log('📋 Creating schemes...');
@@ -305,7 +315,7 @@ async function main() {
       data: {
         content:
           'Great news! Our village road construction project has been approved under PMGSY. Work will begin next month. 🎉',
-        authorId: municipal!.id,
+        authorId: sarah!.id,
         comments: 12,
         shares: 8,
       },
@@ -323,7 +333,7 @@ async function main() {
       data: {
         content:
           'Reminder: Gram Sabha meeting tomorrow at 10 AM. Important discussion on water supply project. Please attend! 📢',
-        authorId: municipal!.id,
+        authorId: sarah!.id,
         comments: 7,
         shares: 15,
       },
@@ -341,7 +351,7 @@ async function main() {
       data: {
         content:
           'Health camp was very successful! We screened 200+ patients. Early detection of 15 diabetes cases. Prevention is better than cure! 🏥',
-        authorId: health!.id,
+        authorId: michael!.id,
         comments: 21,
         shares: 34,
       },
@@ -355,22 +365,22 @@ async function main() {
     prisma.postLike.create({ data: { userId: priya!.id, postId: posts[0]!.id } }),
     prisma.postLike.create({ data: { userId: raj!.id, postId: posts[0]!.id } }),
     prisma.postLike.create({ data: { userId: anita!.id, postId: posts[0]!.id } }),
-    prisma.postLike.create({ data: { userId: health!.id, postId: posts[0]!.id } }),
+    prisma.postLike.create({ data: { userId: michael!.id, postId: posts[0]!.id } }),
     // Likes on second post (PM Kisan)
     prisma.postLike.create({ data: { userId: raj!.id, postId: posts[1]!.id } }),
-    prisma.postLike.create({ data: { userId: municipal!.id, postId: posts[1]!.id } }),
+    prisma.postLike.create({ data: { userId: sarah!.id, postId: posts[1]!.id } }),
     // Likes on third post (Gram Sabha)
     prisma.postLike.create({ data: { userId: priya!.id, postId: posts[2]!.id } }),
     prisma.postLike.create({ data: { userId: anita!.id, postId: posts[2]!.id } }),
     // Likes on fourth post (skill training)
     prisma.postLike.create({ data: { userId: priya!.id, postId: posts[3]!.id } }),
-    prisma.postLike.create({ data: { userId: municipal!.id, postId: posts[3]!.id } }),
+    prisma.postLike.create({ data: { userId: sarah!.id, postId: posts[3]!.id } }),
     prisma.postLike.create({ data: { userId: anita!.id, postId: posts[3]!.id } }),
-    prisma.postLike.create({ data: { userId: health!.id, postId: posts[3]!.id } }),
+    prisma.postLike.create({ data: { userId: michael!.id, postId: posts[3]!.id } }),
     // Likes on fifth post (health camp)
-    prisma.postLike.create({ data: { userId: priya!.id, postId: posts[4]!.id } }),
     prisma.postLike.create({ data: { userId: raj!.id, postId: posts[4]!.id } }),
-    prisma.postLike.create({ data: { userId: municipal!.id, postId: posts[4]!.id } }),
+    prisma.postLike.create({ data: { userId: priya!.id, postId: posts[4]!.id } }),
+    prisma.postLike.create({ data: { userId: sarah!.id, postId: posts[4]!.id } }),
   ]);
 
   // Create comments on posts with replies
@@ -430,7 +440,7 @@ async function main() {
     data: {
       content: '@raj_kumar Work will begin on the 15th of next month. We will share detailed schedule soon.',
       postId: posts[0]!.id,
-      authorId: municipal!.id,
+      authorId: sarah!.id,
       parentId: comment2.id,
     },
   });
@@ -451,7 +461,7 @@ async function main() {
       data: { userId: priya!.id, connectedId: raj!.id },
     }),
     prisma.connection.create({
-      data: { userId: priya!.id, connectedId: municipal!.id },
+      data: { userId: priya!.id, connectedId: sarah!.id },
     }),
     prisma.connection.create({
       data: { userId: raj!.id, connectedId: priya!.id },

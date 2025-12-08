@@ -18,6 +18,7 @@
     "test:g5": "playwright test e2e/tests/05-users-api.spec.ts --reporter=line",
     "test:g6": "playwright test e2e/tests/06-public-api.spec.ts --reporter=line",
     "test:g7": "playwright test e2e/tests/07-protected-api.spec.ts --reporter=line",
+    "test:g22": "playwright test e2e/tests/22-role-migration.spec.ts --reporter=line",
     "test:report": "playwright show-report"
   },
   "dependencies": {

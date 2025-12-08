@@ -81,14 +81,24 @@ export const register = async (req: Request, res: Response): Promise<void> => {
       attempts++;
     }
 
-    // Create user
+    // Extract optional agent fields from request body
+    const { licenseNumber, licenseState, brokerage, yearsExperience, specializations } = req.body;
+
+    // Create user with agent fields if role is agent
     const user = await prisma.user.create({
       data: {
         name,
         email,
         handle: userHandle,
         password: hashedPassword,
-        role: role || 'citizen',
+        role: role || 'member',
+        ...(role === 'agent' && {
+          licenseNumber,
+          licenseState,
+          brokerage,
+          yearsExperience,
+          specializations,
+        }),
       },
     });
 

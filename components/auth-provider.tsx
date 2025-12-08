@@ -37,9 +37,15 @@ interface RegisterData {
   name: string;
   email: string;
   password: string;
-  role: "citizen" | "official";
+  role: "member" | "agent";
   location?: string;
   phone?: string;
+  // Agent-specific fields
+  licenseNumber?: string;
+  licenseState?: string;
+  brokerage?: string;
+  yearsExperience?: number;
+  specializations?: string[];
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);

@@ -182,10 +182,10 @@ export default function LeftSidebar() {
 
                 {/* Role Badge */}
                 <div className="mt-2">
-                  {user.role === "official" ? (
+                  {user.role === "agent" ? (
                     <Badge className="bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300 border-0">
                       <Shield className="h-3 w-3 mr-1" />
-                      Government Official
+                      Real Estate Agent
                     </Badge>
                   ) : user.role === "admin" ? (
                     <Badge className="bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300 border-0">
@@ -194,7 +194,7 @@ export default function LeftSidebar() {
                     </Badge>
                   ) : (
                     <Badge variant="secondary" className="text-xs">
-                      Citizen
+                      Member
                     </Badge>
                   )}
                 </div>

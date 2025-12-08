@@ -20,8 +20,13 @@ const registerValidation = [
     .withMessage('Password must be at least 6 characters'),
   body('role')
     .optional()
-    .isIn(['citizen', 'official'])
-    .withMessage('Role must be citizen or official'),
+    .isIn(['member', 'agent'])
+    .withMessage('Role must be member or agent'),
+  body('licenseNumber').optional().isString(),
+  body('licenseState').optional().isString().isLength({ min: 2, max: 2 }),
+  body('brokerage').optional().isString(),
+  body('yearsExperience').optional().isInt({ min: 0 }),
+  body('specializations').optional().isArray(),
 ];
 
 // Login validation

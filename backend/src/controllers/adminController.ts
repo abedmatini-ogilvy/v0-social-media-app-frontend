@@ -802,7 +802,7 @@ export const getOverviewStats = async (req: AuthRequest, res: Response): Promise
       totalUsers,
       totalPosts,
       pendingReports,
-      verifiedOfficials,
+      verifiedAgents,
       newUsersToday,
       newPostsToday,
       bannedUsers,
@@ -811,7 +811,7 @@ export const getOverviewStats = async (req: AuthRequest, res: Response): Promise
       prisma.user.count(),
       prisma.post.count(),
       prisma.report.count({ where: { status: 'pending' } }),
-      prisma.user.count({ where: { isVerified: true, role: 'official' } }),
+      prisma.user.count({ where: { isVerified: true, role: 'agent' } }),
       prisma.user.count({
         where: {
           createdAt: { gte: new Date(new Date().setHours(0, 0, 0, 0)) },
@@ -830,7 +830,7 @@ export const getOverviewStats = async (req: AuthRequest, res: Response): Promise
       totalUsers,
       totalPosts,
       pendingReports,
-      verifiedOfficials,
+      verifiedAgents,
       newUsersToday,
       newPostsToday,
       bannedUsers,

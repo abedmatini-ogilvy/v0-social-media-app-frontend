@@ -9,8 +9,8 @@ datasource db {
 }
 
 enum UserRole {
-  citizen
-  official
+  member
+  agent
   admin
 }
 
@@ -85,7 +85,13 @@ model User {
   city       String?
   state      String?
   pincode    String?
-  role       UserRole @default(citizen)
+  // Real Estate Agent fields (optional)
+  licenseNumber    String?   // Real estate license number
+  licenseState     String?   // State where licensed (e.g., "CA", "TX")
+  brokerage        String?   // Brokerage/Agency name
+  yearsExperience  Int?      // Years in real estate
+  specializations  String[]  @default([]) // e.g., ["Residential", "Commercial", "Luxury"]
+  role       UserRole @default(member)
   isVerified Boolean  @default(false)
   // Ban/Suspension fields
   isBanned       Boolean   @default(false)

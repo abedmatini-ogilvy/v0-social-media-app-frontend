@@ -22,6 +22,11 @@ const formatUserResponse = (user: {
   city?: string | null;
   state?: string | null;
   pincode?: string | null;
+  licenseNumber?: string | null;
+  licenseState?: string | null;
+  brokerage?: string | null;
+  yearsExperience?: number | null;
+  specializations?: string[];
   role: string;
   isVerified: boolean;
   createdAt: Date;
@@ -42,6 +47,11 @@ const formatUserResponse = (user: {
   city: user.city || null,
   state: user.state || null,
   pincode: user.pincode || null,
+  licenseNumber: user.licenseNumber || null,
+  licenseState: user.licenseState || null,
+  brokerage: user.brokerage || null,
+  yearsExperience: user.yearsExperience || null,
+  specializations: user.specializations || [],
   role: user.role,
   isVerified: user.isVerified,
   createdAt: user.createdAt.toISOString(),
@@ -74,7 +84,7 @@ export const getProfile = async (req: AuthRequest, res: Response): Promise<void>
 
 export const updateProfile = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
-    const { name, handle, avatar, coverPhoto, bio, location, occupation, phone, website, interests, address, city, state, pincode } = req.body;
+    const { name, handle, avatar, coverPhoto, bio, location, occupation, phone, website, interests, address, city, state, pincode, licenseNumber, licenseState, brokerage, yearsExperience, specializations } = req.body;
 
     // If updating handle, check if it's unique
     if (handle) {
@@ -106,6 +116,11 @@ export const updateProfile = async (req: AuthRequest, res: Response): Promise<vo
         ...(city !== undefined && { city }),
         ...(state !== undefined && { state }),
         ...(pincode !== undefined && { pincode }),
+        ...(licenseNumber !== undefined && { licenseNumber }),
+        ...(licenseState !== undefined && { licenseState }),
+        ...(brokerage !== undefined && { brokerage }),
+        ...(yearsExperience !== undefined && { yearsExperience }),
+        ...(specializations !== undefined && { specializations }),
       },
     });
 

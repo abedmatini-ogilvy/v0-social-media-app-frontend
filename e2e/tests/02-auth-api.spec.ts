@@ -75,7 +75,7 @@ test.describe('Group 2: Auth API', () => {
         name: 'Test User',
         email: testEmail,
         password: 'TestPass123',
-        role: 'citizen',
+        role: 'member',
       },
     });
 
@@ -96,7 +96,7 @@ test.describe('Group 2: Auth API', () => {
         name: 'Duplicate User',
         email: existingUser.email,
         password: 'password123',
-        role: 'citizen',
+        role: 'member',
       },
     });
 

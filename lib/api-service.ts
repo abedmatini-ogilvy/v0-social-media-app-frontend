@@ -207,9 +207,15 @@ export async function register(userData: {
   name: string
   email: string
   password: string
-  role: "citizen" | "official"
+  role: "member" | "agent"
   location?: string
   phone?: string
+  // Agent-specific fields (optional)
+  licenseNumber?: string
+  licenseState?: string
+  brokerage?: string
+  yearsExperience?: number
+  specializations?: string[]
 }): Promise<AuthResponse> {
   return apiRequest<AuthResponse>(API_ENDPOINTS.AUTH.REGISTER, "POST", userData)
 }

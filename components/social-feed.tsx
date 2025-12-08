@@ -173,11 +173,11 @@ const mockPosts = [
       email: "digital@gov.in",
       avatar: "/placeholder.svg?height=40&width=40",
       isVerified: true,
-      role: "official" as const,
+      role: "agent" as const,
       createdAt: new Date().toISOString(),
     },
     content:
-      "Proud to announce that over 5 million citizens have been trained in basic digital skills across 15 states. Our mission continues to bridge the digital divide. #DigitalIndia",
+      "Exciting news! Just helped a wonderful family find their dream home in the suburbs. There's nothing better than seeing happy homeowners. #RealEstate #DreamHome",
     createdAt: new Date(Date.now() - 5 * 60 * 60 * 1000).toISOString(),
     likes: 1245,
     comments: 132,
@@ -193,7 +193,7 @@ const mockPosts = [
       email: "priya@example.com",
       avatar: "/placeholder.svg?height=40&width=40",
       isVerified: false,
-      role: "citizen" as const,
+      role: "member" as const,
       createdAt: new Date().toISOString(),
     },
     content:
@@ -212,11 +212,11 @@ const mockPosts = [
       email: "health@gov.in",
       avatar: "/placeholder.svg?height=40&width=40",
       isVerified: true,
-      role: "official" as const,
+      role: "agent" as const,
       createdAt: new Date().toISOString(),
     },
     content:
-      "Free health checkup camps will be organized across all districts from June 20-25. Services include general health checkup, eye examination, and diabetes screening. #HealthForAll",
+      "Market update: Inventory is at historic lows in the downtown area. If you're thinking of selling, now is a great time! Contact me for a free market analysis. #RealEstateMarket",
     createdAt: new Date(Date.now() - 8 * 60 * 60 * 1000).toISOString(),
     likes: 892,
     comments: 145,
@@ -968,10 +968,10 @@ export default function SocialFeed() {
             All
           </TabsTrigger>
           <TabsTrigger
-            value="official"
+            value="agent"
             className="data-[state=active]:bg-white dark:data-[state=active]:bg-gray-900 data-[state=active]:text-purple-700 dark:data-[state=active]:text-purple-400"
           >
-            Official
+            Real Estate Agent
           </TabsTrigger>
           <TabsTrigger
             value="community"
@@ -987,9 +987,9 @@ export default function SocialFeed() {
           ))}
         </TabsContent>
 
-        <TabsContent value="official" className="space-y-4">
+        <TabsContent value="agent" className="space-y-4">
           {posts
-            .filter((post) => post.author.role === "official")
+            .filter((post) => post.author.role === "agent")
             .map((post) => (
               <PostCard key={post.id} post={post} onDelete={handleDeletePost} />
             ))}
@@ -1660,7 +1660,7 @@ function PostCard({ post, onDelete }: PostCardProps) {
     (post.author.isConnectedToCurrentUser ?? false);
   const isFollowing = isConnecting(post.author.id);
 
-  const isOfficial = post.author.role === "official";
+  const isAgent = post.author.role === "agent";
   const isOwnPost = user?.id === post.authorId || user?.id === post.author?.id;
 
   // Fetch likers preview for tooltip (first 3 likers)
@@ -1834,7 +1834,7 @@ function PostCard({ post, onDelete }: PostCardProps) {
             />
             <AvatarFallback
               className={
-                isOfficial
+                isAgent
                   ? "bg-gradient-to-r from-blue-500 to-purple-500 text-white"
                   : "bg-gradient-to-r from-green-500 to-teal-500 text-white"
               }
@@ -1848,12 +1848,12 @@ function PostCard({ post, onDelete }: PostCardProps) {
               {post.author.isVerified && (
                 <CheckCircle className="h-4 w-4 text-blue-500 fill-blue-500" />
               )}
-              {isOfficial && (
+              {isAgent && (
                 <Badge
                   variant="outline"
                   className="text-xs bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 border-blue-200 dark:border-blue-800 ml-1"
                 >
-                  Official
+                  Real Estate Agent
                 </Badge>
               )}
             </div>
@@ -1865,7 +1865,7 @@ function PostCard({ post, onDelete }: PostCardProps) {
           </div>
 
           <div className="flex items-center gap-2">
-            {!isOfficial && post.author.id !== user?.id && (
+            {!isAgent && post.author.id !== user?.id && (
               <Button
                 variant="ghost"
                 size="sm"

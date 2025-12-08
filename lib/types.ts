@@ -4,7 +4,7 @@
  */
 
 // Enums
-export type UserRole = "citizen" | "official" | "admin"
+export type UserRole = "member" | "agent" | "admin"
 export type NotificationType = "alert" | "message" | "connection" | "application" | "system"
 export type ApplicationStatus = "pending" | "approved" | "rejected" | "under_review"
 export type ReportReason = "misinformation" | "harassment" | "spam" | "scam" | "inappropriate" | "other"
@@ -31,6 +31,12 @@ export interface User {
   city?: string | null
   state?: string | null
   pincode?: string | null
+  // Real Estate Agent fields (optional)
+  licenseNumber?: string | null
+  licenseState?: string | null
+  brokerage?: string | null
+  yearsExperience?: number | null
+  specializations?: string[]
   connections?: number
   role: UserRole
   isVerified: boolean
@@ -64,8 +70,8 @@ export interface UserSettings {
   schemeUpdates: boolean
   communityUpdates: boolean
   // Privacy settings
-  profileVisibility: "everyone" | "connections" | "officials" | "none"
-  postVisibility: "everyone" | "connections" | "officials" | "none"
+  profileVisibility: "everyone" | "connections" | "agents" | "none"
+  postVisibility: "everyone" | "connections" | "agents" | "none"
   locationSharing: boolean
   dataAnalytics: boolean
   personalizedAds: boolean
@@ -343,7 +349,7 @@ export interface AdminOverviewStats {
   totalComments: number
   totalReports: number
   pendingReports: number
-  verifiedOfficials: number
+  verifiedAgents: number
   newUsersToday: number
   newPostsToday: number
   bannedUsers: number
