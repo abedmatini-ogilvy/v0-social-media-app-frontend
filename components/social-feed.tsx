@@ -291,7 +291,9 @@ export default function SocialFeed() {
         }
 
         const fetchedPosts = response.posts;
-        setHasMorePosts(response.pagination.page < response.pagination.totalPages);
+        setHasMorePosts(
+          response.pagination.page < response.pagination.totalPages
+        );
 
         if (isInitialLoad) {
           setPosts(fetchedPosts);
@@ -384,7 +386,9 @@ export default function SocialFeed() {
       const newPosts = response.posts;
       setPosts((prev) => [...prev, ...newPosts]);
       setCurrentPage(nextPage);
-      setHasMorePosts(response.pagination.page < response.pagination.totalPages);
+      setHasMorePosts(
+        response.pagination.page < response.pagination.totalPages
+      );
     } catch (err) {
       console.error("Failed to load more posts:", err);
       toast.error("Failed to load more posts");
@@ -400,7 +404,7 @@ export default function SocialFeed() {
         window.pageYOffset || document.documentElement.scrollTop;
       const scrollHeight = document.documentElement.scrollHeight;
       const clientHeight = document.documentElement.clientHeight;
-      
+
       const isNearTop = scrollTop < 100; // Consider "at top" if within 100px
       const isNearBottom = scrollHeight - scrollTop - clientHeight < 200; // Within 200px of bottom
 
@@ -1151,14 +1155,14 @@ export default function SocialFeed() {
           {posts.map((post) => (
             <PostCard key={post.id} post={post} onDelete={handleDeletePost} />
           ))}
-          
+
           {/* Infinite scroll loading indicator */}
           {isLoadingMore && (
             <div className="flex justify-center py-8">
               <Loader2 className="h-8 w-8 animate-spin text-purple-600" />
             </div>
           )}
-          
+
           {/* End of posts message */}
           {!hasMorePosts && posts.length > 0 && (
             <div className="text-center py-8 text-gray-500">
@@ -1173,7 +1177,7 @@ export default function SocialFeed() {
             .map((post) => (
               <PostCard key={post.id} post={post} onDelete={handleDeletePost} />
             ))}
-          
+
           {/* Show loading/end message only on filtered view if applicable */}
           {isLoadingMore && (
             <div className="flex justify-center py-8">
@@ -1188,7 +1192,7 @@ export default function SocialFeed() {
             .map((post) => (
               <PostCard key={post.id} post={post} onDelete={handleDeletePost} />
             ))}
-          
+
           {/* Show loading/end message only on filtered view if applicable */}
           {isLoadingMore && (
             <div className="flex justify-center py-8">

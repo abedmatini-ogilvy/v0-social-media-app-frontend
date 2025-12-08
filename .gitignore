@@ -18,13 +18,10 @@ dist/
 build/
 
 # Environment
-.env
-.env.local
 .env.*.local
 
 # IDE
 .idea/
-.vscode/
 *.swp
 *.swo
 
@@ -50,3 +47,4 @@ next-env.d.ts
 backend/node_modules/
 backend/dist/
 backend/.env
+config.bat
